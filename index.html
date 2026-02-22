@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI学習講座 申し込みフォーム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e5eaff 100%);
+            overflow-x: hidden;
+        }
+
+        /* 浮遊する背景装飾 */
+        .glass-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: move 25s infinite alternate ease-in-out;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(100px, 150px) scale(1.3); }
+        }
+
+        /* AIスキャンアニメーション */
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #818cf8, transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        /* 粒子アニメーション */
+        @keyframes orbit {
+            0% { transform: rotate(0deg) translateX(45px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(45px) rotate(-360deg); }
+        }
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #a855f7;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #a855f7;
+            animation: orbit 4s linear infinite;
+        }
+
+        /* ニューラルパルス */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .pulse-effect::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid #6366f1;
+            border-radius: inherit;
+            animation: pulse-ring 2s outset infinite;
+        }
+
+        .card-shadow {
+            box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.05);
+        }
+
+        .step-badge {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        }
+
+        /* 送信中の回転アニメーション */
+        @keyframes spin-custom {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .animate-spin-custom {
+            animation: spin-custom 1s linear infinite;
+        }
+
+        /* ホバー時のカード演出 */
+        .form-card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.15);
+            transform: translateY(-4px);
+        }
+
+        /* エラー時の強調スタイル */
+        .error-card {
+            border-color: #f43f5e !important;
+            box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4">
+
+    <!-- 背景装飾 -->
+    <div class="glass-bg">
+        <div class="blob w-96 h-96 bg-blue-200 top-[-10%] left-[-10%]"></div>
+        <div class="blob w-80 h-80 bg-purple-200 bottom-[10%] right-[-5%]" style="animation-delay: -5s;"></div>
+        <div class="blob w-64 h-64 bg-indigo-100 top-[40%] left-[20%]" style="animation-delay: -10s;"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- ヘッダー部分 -->
+        <header class="text-center mb-16 relative">
+            <div class="relative inline-block mb-8">
+                <div class="relative w-28 h-28 bg-white rounded-[2rem] shadow-xl border border-indigo-50 flex items-center justify-center pulse-effect overflow-hidden">
+                    <div class="scan-line"></div>
+                    <svg class="w-16 h-16 text-indigo-600 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 2a10 10 0 00-10 10c0 4.418 3.582 8 8 8a2 2 0 012 2h0a2 2 0 012-2c4.418 0 8-3.582 8-8a10 10 0 00-10-10z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 10c0-1.5 1-2.5 2.5-2.5S14 8.5 14 10c0 1-0.5 1.5-1.5 2.5h0c-1 1-1.5 2-1.5 3"></path>
+                        <circle cx="11" cy="18" r="0.5" fill="currentColor"></circle>
+                        <path d="M12 7v1M12 11v1M16 10h1M7 10h1" stroke-width="2" stroke-linecap="round"></path>
+                    </svg>
+                </div>
+                <div class="particle" style="animation-delay: 0s;"></div>
+                <div class="particle" style="animation-delay: -2s; background: #6366f1; box-shadow: 0 0 10px #6366f1;"></div>
+            </div>
+
+            <h1 class="text-4xl md:text-5xl font-black text-slate-800 mb-4 tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-600">
+                AI学習講座
+            </h1>
+            <div class="inline-block px-4 py-1 rounded-full bg-indigo-50 text-indigo-600 text-sm font-bold mb-6 border border-indigo-100">不定期開催特別プログラム</div>
+            <p class="text-slate-600 max-w-lg mx-auto leading-relaxed font-medium">
+                「AIって難しそう...」そんな不安をワクワクに変える体験を。<br>基礎から生活への活用まで、楽しくお伝えします。
+            </p>
+        </header>
+
+        <!-- メインフォーム -->
+        <form id="applicationForm" class="space-y-8 pb-10" novalidate>
+            
+            <!-- STEP 1: 基本情報 -->
+            <div id="section1" class="form-card bg-white/80 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 border border-white card-shadow transition-all duration-500">
+                <div class="flex items-center mb-10">
+                    <div class="step-badge w-12 h-12 flex items-center justify-center text-white font-bold rounded-2xl mr-5 shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">基本情報</h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Step 01 / Profile</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-3">
+                        <label for="name" class="text-sm font-black text-slate-700 ml-1">お名前 <span class="text-rose-500 ml-1">●</span></label>
+                        <input type="text" id="name" name="name" class="w-full px-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm" placeholder="例: 山田 太郎">
+                        <p id="nameError" class="text-rose-500 text-xs hidden font-bold">お名前を入力してください</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label for="nickname" class="text-sm font-black text-slate-700 ml-1">ニックネーム <span class="text-slate-400 font-normal ml-1">任意</span></label>
+                        <input type="text" id="nickname" name="nickname" class="w-full px-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm" placeholder="タロさん">
+                    </div>
+
+                    <div class="space-y-3">
+                        <label for="occupation" class="text-sm font-black text-slate-700 ml-1">ご職業 <span class="text-rose-500 ml-1">●</span></label>
+                        <div class="relative">
+                            <select id="occupation" name="occupation" class="w-full px-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all appearance-none cursor-pointer shadow-sm">
+                                <option value="">選択してください</option>
+                                <option value="会社員">会社員・公務員</option>
+                                <option value="自営業・フリーランス">自営業・フリーランス</option>
+                                <option value="主婦・主夫">主婦・主夫</option>
+                                <option value="学生">学生</option>
+                                <option value="定年退職・無職">定年退職・無職</option>
+                                <option value="その他">その他</option>
+                            </select>
+                            <div class="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-indigo-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                        </div>
+                        <p id="occupationError" class="text-rose-500 text-xs hidden font-bold">ご職業を選択してください</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label for="ageGroup" class="text-sm font-black text-slate-700 ml-1">年代 <span class="text-slate-400 font-normal ml-1">任意</span></label>
+                        <div class="relative">
+                            <select id="ageGroup" name="ageGroup" class="w-full px-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all appearance-none cursor-pointer shadow-sm">
+                                <option value="">選択してください</option>
+                                <option value="10-20代">10-20代</option>
+                                <option value="30-40代">30-40代</option>
+                                <option value="50-60代">50-60代</option>
+                                <option value="70代以上">70代以上</option>
+                            </select>
+                            <div class="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-indigo-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 md:col-span-2">
+                        <label for="block" class="text-sm font-black text-slate-700 ml-1">お住まいの地域（班・ブロック） <span class="text-slate-400 font-normal ml-1">任意</span></label>
+                        <input type="text" id="block" name="block" class="w-full px-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm" placeholder="例: 1丁目2班">
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: ご連絡先 -->
+            <div id="section2" class="form-card bg-white/80 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 border border-white card-shadow transition-all duration-500">
+                <div class="flex items-center mb-10">
+                    <div class="step-badge w-12 h-12 flex items-center justify-center text-white font-bold rounded-2xl mr-5 shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">ご連絡先</h2>
+                        <p class="text-xs text-rose-500 font-bold uppercase tracking-widest mt-1">Step 02 / いずれか入力必須</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-3">
+                            <label for="email" class="text-sm font-black text-slate-700 ml-1">メールアドレス <span class="text-slate-400 font-normal">（推奨）</span></label>
+                            <div class="relative">
+                                <input type="email" id="email" name="email" class="w-full pl-14 pr-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm" placeholder="example@mail.com">
+                                <svg class="w-5 h-5 absolute left-6 top-1/2 -translate-y-1/2 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <label for="line" class="text-sm font-black text-slate-700 ml-1">LINE アカウント/ID</label>
+                            <div class="relative">
+                                <input type="text" id="line" name="line" class="w-full pl-14 pr-6 py-4 bg-white border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm" placeholder="LINE名を入力">
+                                <svg class="w-5 h-5 absolute left-6 top-1/2 -translate-y-1/2 text-indigo-400" fill="currentColor" viewBox="0 0 24 24"><path d="M24 10.304c0-5.231-5.373-9.484-12-9.484s-12 4.253-12 9.484c0 4.69 4.256 8.604 10.012 9.352l-2.451 4.542c-.085.163-.03.364.124.463.054.034.116.052.179.052.106 0 .208-.052.268-.147l4.137-6.526h-.148c6.627 0 12-4.253 12-9.484z"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="contactError" class="text-rose-600 text-sm hidden flex items-center bg-rose-50 p-5 rounded-[1.5rem] border-2 border-rose-100 animate-pulse">
+                        <svg class="w-6 h-6 mr-3 text-rose-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                        <span>返信用として、<strong>メールアドレス</strong> または <strong>LINEアカウント</strong> のいずれか一方を必ず入力してください。</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- STEP 3: 利用状況 -->
+            <div id="section3" class="form-card bg-white/80 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 border border-white card-shadow transition-all duration-500">
+                <div class="flex items-center mb-10">
+                    <div class="step-badge w-12 h-12 flex items-center justify-center text-white font-bold rounded-2xl mr-5 shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">利用状況</h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Step 03 / Analytics</p>
+                    </div>
+                </div>
+
+                <div class="space-y-10">
+                    <div>
+                        <label class="text-sm font-black text-slate-700 ml-1 mb-6 block">普段お使いのSNSは？ <span class="text-rose-500 font-normal">（複数回答可）</span></label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" name="sns" value="使っていない" class="sns-checkbox hidden" onchange="handleSnsNone(this)">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">使っていない</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" name="sns" value="Instagram" class="sns-checkbox hidden">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">Instagram</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" name="sns" value="Facebook" class="sns-checkbox hidden">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">Facebook</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" name="sns" value="YouTube" class="sns-checkbox hidden">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">YouTube</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" name="sns" value="X (Twitter)" class="sns-checkbox hidden">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">X (Twitter)</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                            <label class="relative flex items-center p-5 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all select-none bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="checkbox" id="sns_other_check" name="sns" value="その他" class="sns-checkbox hidden">
+                                <span class="text-sm font-bold text-slate-600 group-has-[:checked]:text-indigo-700">その他</span>
+                                <div class="absolute right-4 opacity-0 group-has-[:checked]:opacity-100 transition-opacity"><svg class="w-5 h-5 text-indigo-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"></path></svg></div>
+                            </label>
+                        </div>
+                        <div id="sns_other_wrapper" class="hidden mt-4">
+                            <input type="text" id="sns_other_text" name="snsOther" class="w-full px-6 py-4 bg-white border border-indigo-100 rounded-2xl focus:ring-4 focus:ring-indigo-100 outline-none transition-all shadow-inner" placeholder="具体的なSNS名を入力">
+                        </div>
+                        <p id="snsError" class="text-rose-500 text-xs hidden font-bold mt-2">いずれか1つ以上の項目を選択してください</p>
+                    </div>
+
+                    <!-- AI利用経験（必須） -->
+                    <div>
+                        <label class="text-sm font-black text-slate-700 ml-1 mb-6 block">AIの利用経験について教えてください。 <span class="text-rose-500 ml-1">●</span></label>
+                        <div class="grid grid-cols-1 gap-4">
+                            <label class="relative flex items-center p-6 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="aiFrequency" value="日常的に使っている" class="w-6 h-6 text-indigo-600 focus:ring-0">
+                                <div class="ml-4">
+                                    <span class="block text-sm font-black text-slate-800">日常的に使っている</span>
+                                    <span class="block text-xs text-slate-400 mt-1">ChatGPTなどを日常の調べ物や作業に使っている</span>
+                                </div>
+                            </label>
+                            <label class="relative flex items-center p-6 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="aiFrequency" value="たまに使う / 触ったことがある" class="w-6 h-6 text-indigo-600 focus:ring-0">
+                                <div class="ml-4">
+                                    <span class="block text-sm font-black text-slate-800">たまに使う / 触ったことがある</span>
+                                    <span class="block text-xs text-slate-400 mt-1">話題なので少し試してみたことがある程度</span>
+                                </div>
+                            </label>
+                            <label class="relative flex items-center p-6 border-2 border-slate-50 rounded-[1.5rem] cursor-pointer hover:border-indigo-100 transition-all bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50">
+                                <input type="radio" name="aiFrequency" value="全く使ったことがない" class="w-6 h-6 text-indigo-600 focus:ring-0">
+                                <div class="ml-4">
+                                    <span class="block text-sm font-black text-slate-800">全く使ったことがない</span>
+                                    <span class="block text-xs text-slate-400 mt-1">言葉は知っているが、自分で操作したことはない</span>
+                                </div>
+                            </label>
+                        </div>
+                        <p id="aiError" class="text-rose-500 text-xs hidden font-bold mt-4">AIの利用経験を選択してください</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: 受講方法 -->
+            <div id="section4" class="form-card bg-white/80 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 border border-white card-shadow transition-all duration-500">
+                <div class="flex items-center mb-10">
+                    <div class="step-badge w-12 h-12 flex items-center justify-center text-white font-bold rounded-2xl mr-5 shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">受講方法 <span class="text-rose-500 ml-1 text-sm">●</span></h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Step 04 / Attendance</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <label class="relative flex flex-col items-center justify-center p-8 border-2 border-slate-50 rounded-[2rem] cursor-pointer hover:border-indigo-100 transition-all bg-white group has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/50 text-center">
+                        <input type="radio" name="attendanceType" value="現地参加" class="hidden">
+                        <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4 group-has-[:checked]:bg-indigo-600 group-has-[:checked]:text-white transition-colors">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        </div>
+                        <span class="block text-lg font-black text-slate-800">現地参加</span>
+                        <span class="block text-xs text-slate-400 mt-2">町会会館にて対面で学習</span>
+                    </label>
+                    <label class="relative flex flex-col items-center justify-center p-8 border-2 border-slate-50 rounded-[2rem] cursor-pointer hover:border-indigo-100 transition-all bg-white group has-[:checked]:border-indigo-50/50 text-center">
+                        <input type="radio" name="attendanceType" value="オンライン参加" class="hidden">
+                        <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4 group-has-[:checked]:bg-indigo-600 group-has-[:checked]:text-white transition-colors">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <span class="block text-lg font-black text-slate-800">オンライン</span>
+                        <span class="block text-xs text-slate-400 mt-2">Zoomにて自宅から参加</span>
+                    </label>
+                </div>
+                <p id="attendanceError" class="text-rose-500 text-xs hidden font-bold mt-4 text-center">受講方法を選択してください</p>
+            </div>
+
+            <!-- STEP 5: メッセージ -->
+            <div id="section5" class="form-card bg-white/80 backdrop-blur-md rounded-[2.5rem] p-8 md:p-10 border border-white card-shadow transition-all duration-500">
+                <div class="flex items-center mb-10">
+                    <div class="step-badge w-12 h-12 flex items-center justify-center text-white font-bold rounded-2xl mr-5 shadow-lg shadow-indigo-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">メッセージ</h2>
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Step 05 / Message</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <label for="expectations" class="text-sm font-black text-slate-700 ml-1 block">AIを使ってやってみたいこと、知りたいことはありますか？</label>
+                    <textarea id="expectations" name="expectations" rows="5" class="w-full px-6 py-5 bg-white border border-slate-100 rounded-[2rem] focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all shadow-sm placeholder:text-slate-300" placeholder="例：AIで綺麗な絵を生成してみたい、孫とAIで遊びたい、など"></textarea>
+                </div>
+            </div>
+
+            <!-- 送信エリア -->
+            <div class="pt-10">
+                <button type="submit" id="submitBtn" class="w-full py-6 px-10 rounded-[2.5rem] bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 text-white text-2xl font-black shadow-2xl shadow-indigo-300/50 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center group relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                    <span class="relative z-10">AI講座に申し込む</span>
+                    <svg class="w-8 h-8 ml-4 group-hover:translate-x-2 transition-transform relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+                
+                <div id="loading" class="hidden flex-col items-center justify-center mt-10 text-indigo-600 font-black">
+                    <div class="w-12 h-12 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin-custom mb-4"></div>
+                    <span>データを送信中...</span>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- 送信完了画面 -->
+        <div id="successMessage" class="hidden text-center bg-white/95 backdrop-blur-xl rounded-[4rem] p-16 border border-white card-shadow shadow-2xl animate-fade-in">
+            <div class="w-32 h-32 bg-indigo-50 text-indigo-600 rounded-[3rem] flex items-center justify-center mx-auto mb-10 shadow-inner relative">
+                <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-4xl font-black text-slate-800 mb-6">受付完了しました</h2>
+            <p class="text-slate-600 mb-12 text-xl leading-loose">お申し込みありがとうございます。<br>当選結果は後日当選者の方のみに返信をもって返させていただきます。</p>
+            <button onclick="location.reload()" class="px-12 py-4 bg-slate-100 text-slate-500 font-black rounded-2xl transition-all">トップに戻る</button>
+        </div>
+
+        <footer class="text-center mt-20 pb-10">
+            <div class="inline-flex items-center space-x-2 text-slate-400 text-sm font-medium">
+                <span>&copy; コミュフェス実行委員会</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ★重要：新しく「デプロイ」して発行されたURLをここに貼り付けてください★
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby5PrGDYKHs43uKZlKRi7Vlg3kgWCsb-9uPrGkSs9lvAYqO5mDXjamCdB6obnM4858d/exec"; 
+
+        const form = document.getElementById('applicationForm');
+        const snsOtherCheck = document.getElementById('sns_other_check');
+        const snsOtherWrapper = document.getElementById('sns_other_wrapper');
+
+        // SNSその他入力欄の制御
+        snsOtherCheck.addEventListener('change', (e) => {
+            snsOtherWrapper.classList.toggle('hidden', !e.target.checked);
+        });
+
+        // 「使っていない」選択時の他SNS無効化
+        function handleSnsNone(checkbox) {
+            const allSns = document.querySelectorAll('.sns-checkbox');
+            if (checkbox.checked) {
+                allSns.forEach(cb => {
+                    if (cb !== checkbox) {
+                        cb.checked = false;
+                        cb.closest('label').classList.add('opacity-30', 'grayscale', 'pointer-events-none');
+                    }
+                });
+                snsOtherWrapper.classList.add('hidden');
+            } else {
+                allSns.forEach(cb => cb.closest('label').classList.remove('opacity-30', 'grayscale', 'pointer-events-none'));
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // エラー表示リセット
+            const errorIds = ['nameError', 'occupationError', 'contactError', 'snsError', 'aiError', 'attendanceError'];
+            errorIds.forEach(id => document.getElementById(id).classList.add('hidden'));
+            const cards = document.querySelectorAll('.form-card');
+            cards.forEach(card => card.classList.remove('error-card'));
+
+            let errors = [];
+            const formData = new FormData(form);
+
+            // 1. 基本情報バリデーション
+            if (!document.getElementById('name').value.trim()) {
+                document.getElementById('nameError').classList.remove('hidden');
+                errors.push({ section: 'section1' });
+            }
+            if (!document.getElementById('occupation').value) {
+                document.getElementById('occupationError').classList.remove('hidden');
+                errors.push({ section: 'section1' });
+            }
+
+            // 2. 連絡先バリデーション
+            const email = document.getElementById('email').value.trim();
+            const line = document.getElementById('line').value.trim();
+            if (!email && !line) {
+                document.getElementById('contactError').classList.remove('hidden');
+                errors.push({ section: 'section2' });
+            }
+
+            // 3. SNS・AIバリデーション
+            if (document.querySelectorAll('.sns-checkbox:checked').length === 0) {
+                document.getElementById('snsError').classList.remove('hidden');
+                errors.push({ section: 'section3' });
+            }
+            if (!formData.get('aiFrequency')) {
+                document.getElementById('aiError').classList.remove('hidden');
+                errors.push({ section: 'section3' });
+            }
+
+            // 4. 受講方法バリデーション
+            if (!formData.get('attendanceType')) {
+                document.getElementById('attendanceError').classList.remove('hidden');
+                errors.push({ section: 'section4' });
+            }
+
+            // エラーがある場合は最初の該当箇所へスクロール
+            if (errors.length > 0) {
+                const firstError = errors[0];
+                document.getElementById(firstError.section).classList.add('error-card');
+                document.getElementById(firstError.section).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // 送信処理開始
+            document.getElementById('submitBtn').classList.add('hidden');
+            const loading = document.getElementById('loading');
+            loading.classList.remove('hidden');
+            loading.classList.add('flex');
+
+            // データをURLSearchParams形式に変換（GASとの相性が最も良い方式）
+            const params = new URLSearchParams();
+            for (let pair of formData.entries()) {
+                const key = pair[0];
+                const value = pair[1];
+                if (key === 'sns') {
+                    const current = params.get(key);
+                    params.set(key, current ? current + ", " + value : value);
+                } else {
+                    params.set(key, value);
+                }
+            }
+
+            try {
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: params
+                });
+                
+                form.classList.add('hidden');
+                document.querySelector('header').classList.add('opacity-30', 'scale-90');
+                document.getElementById('successMessage').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Submit Error:', error);
+                alert('送信に失敗しました。ネット接続を確認してください。');
+                document.getElementById('submitBtn').classList.remove('hidden');
+                loading.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
